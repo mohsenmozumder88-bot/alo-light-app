@@ -1,0 +1,760 @@
+/* =========================================================
+   আলো (Alo) — Mobile Neon Lamp App Design System
+   Matches exact matte charcoal room lighting of photo-1.jpg
+   ========================================================= */
+
+:root {
+  --wall-top-right: #1d262d;
+  --wall-mid: #10161b;
+  --wall-bottom: #030508;
+
+  --surface-glass: rgba(14, 19, 24, 0.72);
+  --surface-glass-strong: rgba(18, 24, 30, 0.86);
+  --surface-chip: rgba(255, 255, 255, 0.06);
+  --surface-chip-hover: rgba(255, 255, 255, 0.11);
+
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+
+  --text-primary: #f2f5f7;
+  --text-secondary: rgba(226, 232, 240, 0.68);
+  --text-muted: rgba(203, 213, 225, 0.46);
+
+  --accent-rgb: 255, 102, 0;
+  --accent: #ff6600;
+  --accent-soft: rgba(255, 102, 0, 0.18);
+  --lamp-opacity: 1;
+  --lamp-tint: #ff6600;
+  --tint-active: 0;
+
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+
+  --font-ui: "Hind Siliguri", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--wall-bottom);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* Full-bleed dark room backdrop matching photo-1.jpg edge colors */
+.app-shell {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(ellipse 85% 65% at 88% 8%, var(--wall-top-right) 0%, transparent 60%),
+    linear-gradient(180deg, #12191e 0%, var(--wall-mid) 45%, var(--wall-bottom) 100%);
+  overflow: hidden;
+}
+
+/* Subtle room-wide ambient wall glow cast by the bulb */
+.room-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 47%,
+    rgba(var(--accent-rgb), 0.24) 0%,
+    rgba(var(--accent-rgb), 0.08) 28%,
+    transparent 58%
+  );
+  opacity: 0;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+
+.app-shell.is-on .room-glow {
+  opacity: var(--lamp-opacity);
+}
+
+/* ---------- Top Floating Header ---------- */
+.top-bar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(14px + var(--safe-top)) 18px 10px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-chip);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: border-color 220ms ease, color 220ms ease, background-color 220ms ease;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.5);
+  transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.app-shell.is-on .status-pill {
+  color: var(--text-primary);
+  border-color: rgba(var(--accent-rgb), 0.35);
+  background: rgba(var(--accent-rgb), 0.12);
+}
+
+.app-shell.is-on .status-dot {
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.95);
+}
+
+.timer-badge {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--accent-rgb), 0.14);
+  border: 1px solid rgba(var(--accent-rgb), 0.32);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-badge.is-active {
+  display: inline-flex;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-glass);
+  color: var(--text-secondary);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 120ms ease;
+}
+
+.icon-btn:hover {
+  background: var(--surface-chip-hover);
+  color: var(--text-primary);
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+.icon-btn.is-active {
+  color: var(--text-primary);
+  border-color: rgba(var(--accent-rgb), 0.45);
+  background: rgba(var(--accent-rgb), 0.16);
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Hero Pendant Bulb Stage ---------- */
+.lamp-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lamp-pull-rig {
+  position: relative;
+  height: 86dvh;
+  max-height: 860px;
+  min-height: 460px;
+  aspect-ratio: 1 / 2;
+  margin-top: -56px;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  transform-origin: top center;
+  transition: transform 420ms cubic-bezier(0.22, 1.45, 0.36, 1);
+  will-change: transform;
+}
+
+.lamp-pull-rig.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.lamp-pull-rig:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: 16px;
+}
+
+/* Soft edge fade so the lamp photo blends seamlessly into the full wall */
+.lamp-visual {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
+    linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
+    linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.lamp-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.lamp-on-layer {
+  opacity: 0;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.app-shell.is-on .lamp-on-layer {
+  opacity: var(--lamp-opacity);
+}
+
+.lamp-on-layer.is-flicker {
+  animation: neonIgnite 280ms ease-out forwards;
+}
+
+.lamp-on-layer.is-snap {
+  transition: opacity 55ms linear;
+}
+
+@keyframes neonIgnite {
+  0%   { opacity: calc(var(--lamp-opacity) * 0.12); }
+  22%  { opacity: calc(var(--lamp-opacity) * 0.9); }
+  40%  { opacity: calc(var(--lamp-opacity) * 0.25); }
+  62%  { opacity: var(--lamp-opacity); }
+  78%  { opacity: calc(var(--lamp-opacity) * 0.72); }
+  100% { opacity: var(--lamp-opacity); }
+}
+
+/* Masked mood hue overlay affecting only the glowing bulb tube & immediate halo */
+.lamp-tint-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--lamp-tint);
+  mix-blend-mode: hue;
+  opacity: 0;
+  -webkit-mask-image: radial-gradient(ellipse 38% 23% at 50% 58%, #000 0%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 38% 23% at 50% 58%, #000 0%, #000 58%, transparent 100%);
+  transition: opacity 240ms ease, background-color 240ms ease;
+}
+
+.app-shell.is-on .lamp-tint-layer {
+  opacity: var(--tint-active);
+}
+
+/* Subtle gesture hint positioned cleanly below the bulb above the dock */
+.pull-hint {
+  position: absolute;
+  bottom: calc(196px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0.92;
+  transition: opacity 400ms ease;
+  z-index: 4;
+}
+
+.pull-hint.is-hidden {
+  opacity: 0;
+}
+
+/* ---------- Bottom Mobile Control Dock ---------- */
+.control-dock {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 0 14px calc(14px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Contextual strip above the main dock (for Auto / Color / Timer) */
+.mode-panel {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-glass-strong);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  animation: slideUp 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mode-panel.is-open {
+  display: flex;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.chip-btn {
+  flex: 1 0 auto;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-chip);
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.chip-btn:hover {
+  background: var(--surface-chip-hover);
+  color: var(--text-primary);
+}
+
+.chip-btn.is-active {
+  background: rgba(var(--accent-rgb), 0.2);
+  border-color: rgba(var(--accent-rgb), 0.52);
+  color: var(--text-primary);
+}
+
+/* Color mood swatches */
+.swatch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.swatch-btn {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.swatch-btn.is-active {
+  background: var(--surface-chip);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.swatch-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--sw-color);
+  box-shadow: 0 0 12px -2px var(--sw-color);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  transition: transform 160ms ease;
+}
+
+.swatch-btn.is-active .swatch-circle {
+  transform: scale(1.12);
+  border-color: #fff;
+}
+
+/* Main frosted dock */
+.dock-card {
+  padding: 14px;
+  border-radius: var(--radius-xl);
+  background: var(--surface-glass-strong);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 14px 40px -12px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.primary-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Tactile main power button */
+.power-btn {
+  position: relative;
+  flex: 0 0 auto;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 220ms ease, border-color 220ms ease, box-shadow 240ms ease, color 220ms ease, transform 120ms ease;
+}
+
+.power-btn:active {
+  transform: scale(0.92);
+}
+
+.power-btn svg {
+  width: 26px;
+  height: 26px;
+}
+
+.app-shell.is-on .power-btn {
+  background: var(--accent);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #fff;
+  box-shadow:
+    0 0 26px -2px rgba(var(--accent-rgb), 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Brightness slider control */
+.dimmer-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dimmer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.dimmer-label {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.dimmer-value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.dimmer-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    to right,
+    rgba(var(--accent-rgb), 0.92) 0%,
+    rgba(var(--accent-rgb), 0.92) var(--slider-pct, 100%),
+    rgba(255, 255, 255, 0.14) var(--slider-pct, 100%),
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.dimmer-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  transition: transform 140ms ease;
+}
+
+.dimmer-slider::-webkit-slider-thumb:active {
+  transform: scale(1.16);
+}
+
+.dimmer-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* Segmented 4-mode navigation bar */
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.tab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.tab-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.tab-btn:hover {
+  background: var(--surface-chip);
+  color: var(--text-primary);
+}
+
+.tab-btn.is-active {
+  background: var(--surface-chip);
+  border-color: rgba(var(--accent-rgb), 0.35);
+  color: var(--text-primary);
+}
+
+/* ---------- Full-Screen Warm Torch / Reading Lamp Overlay ---------- */
+.torch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(24px + var(--safe-top)) 24px calc(32px + var(--safe-bottom));
+  background: #fff6e5;
+  color: #2b241a;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.torch-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.torch-controls {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-radius: var(--radius-xl);
+  background: rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(10px);
+}
+
+.torch-close {
+  padding: 10px 24px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: rgba(255, 255, 255, 0.85);
+  color: #1f1b16;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.torch-note {
+  margin: 0;
+  font-size: 13px;
+  text-align: center;
+  opacity: 0.72;
+}
+
+/* Install toast button */
+.install-banner {
+  position: fixed;
+  top: calc(64px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-glass-strong);
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  backdrop-filter: blur(14px);
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.install-banner.is-visible {
+  display: inline-flex;
+}
+
+/* Desktop refinement */
+@media (min-width: 720px) {
+  .lamp-pull-rig {
+    height: 82dvh;
+    max-height: 840px;
+    margin-top: -64px;
+  }
+
+  .control-dock {
+    padding-bottom: 24px;
+  }
+
+  .pull-hint {
+    bottom: 206px;
+  }
+}
+
+@media (max-height: 680px) {
+  .lamp-pull-rig {
+    height: 78dvh;
+    min-height: 400px;
+    margin-top: -54px;
+  }
+
+  .dock-card {
+    padding: 11px 12px;
+    gap: 10px;
+  }
+
+  .power-btn {
+    width: 54px;
+    height: 54px;
+  }
+
+  .pull-hint {
+    bottom: calc(176px + var(--safe-bottom));
+  }
+}

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="মোবাইলের জন্য সুন্দর ও ইন্টারঅ্যাক্টিভ নেওন লাইট সুইচ ও নাইট ল্যাম্প অ্যাপ — ট্যাপ বা টান দিয়ে অন/অফ করুন, ব্রাইটনেস, ব্লিঙ্ক মোড, রঙ ও স্লিপ টাইমার।" />
+  <meta name="theme-color" content="#0b1014" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="আলো" />
+
+  <title>আলো — নেওন লাইট সুইচ অ্যাপ</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main id="appShell" class="app-shell is-on">
+    <!-- Subtle room-wide ambient wall glow -->
+    <div class="room-glow" aria-hidden="true"></div>
+
+    <!-- Top Floating Bar -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <h1 class="app-title">আলো</h1>
+        <span class="status-pill" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">চালু</span>
+        </span>
+        <span id="timerBadge" class="timer-badge" aria-label="স্লিপ টাইমার বাকি সময়">00:00</span>
+      </div>
+
+      <div class="top-actions">
+        <button
+          id="wakeBtn"
+          type="button"
+          class="icon-btn"
+          aria-label="স্ক্রিন জ্বালিয়ে রাখুন"
+          aria-pressed="false"
+          title="স্ক্রিন জ্বালিয়ে রাখুন"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+            <circle cx="12" cy="18" r="1"></circle>
+          </svg>
+        </button>
+
+        <button
+          id="torchBtn"
+          type="button"
+          class="icon-btn"
+          aria-label="স্ক্রিন টর্চ চালু করুন"
+          title="স্ক্রিন টর্চ"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+        </button>
+
+        <button
+          id="soundBtn"
+          type="button"
+          class="icon-btn is-active"
+          aria-label="সুইচ সাউন্ড চালু বা বন্ধ করুন"
+          aria-pressed="true"
+          title="সাউন্ড"
+        >
+          <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <button id="installBanner" type="button" class="install-banner">
+      <span>হোম স্ক্রিনে ইনস্টল করুন</span>
+    </button>
+
+    <!-- Hero Pendant Lamp Stage (Tap or Pull Down to Toggle) -->
+    <section class="lamp-stage" aria-label="পেন্ডেন্ট লাইট">
+      <div
+        id="lampRig"
+        class="lamp-pull-rig"
+        role="switch"
+        tabindex="0"
+        aria-checked="true"
+        aria-label="বাল্বে ট্যাপ বা নিচে টান দিয়ে লাইট অন বা অফ করুন"
+      >
+        <div class="lamp-visual">
+          <img
+            src="./assets/lamp-off.webp"
+            alt="বন্ধ নেওন বাল্ব"
+            draggable="false"
+            class="lamp-img"
+          />
+          <img
+            id="lampOnLayer"
+            src="./assets/lamp-on.webp"
+            alt="চালু নেওন বাল্ব"
+            draggable="false"
+            class="lamp-img lamp-on-layer"
+          />
+          <div class="lamp-tint-layer" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <span id="pullHint" class="pull-hint">ট্যাপ করুন অথবা নিচে টেনে অন/অফ করুন</span>
+    </section>
+
+    <!-- Bottom Mobile Control Dock -->
+    <nav class="control-dock" aria-label="লাইট কন্ট্রোল">
+      <!-- Auto Blink contextual panel -->
+      <div id="panelBlink" class="mode-panel" aria-label="অটো ব্লিঙ্ক সেটিংস">
+        <div class="chip-row">
+          <button id="autoToggleBtn" type="button" class="chip-btn" aria-pressed="false">শুরু করুন</button>
+          <button type="button" class="chip-btn speed-btn" data-ms="1600">ধীরে</button>
+          <button type="button" class="chip-btn speed-btn is-active" data-ms="950">সাধারণ</button>
+          <button type="button" class="chip-btn speed-btn" data-ms="420">দ্রুত</button>
+          <button id="autoSnapBtn" type="button" class="chip-btn" aria-pressed="false">শার্প</button>
+        </div>
+      </div>
+
+      <!-- Mood Color contextual panel -->
+      <div id="panelColor" class="mode-panel" aria-label="আলোর রঙ নির্বাচন">
+        <div class="swatch-row">
+          <button type="button" class="swatch-btn is-active" data-mood="orange" aria-pressed="true" style="--sw-color:#ff6600;">
+            <span class="swatch-circle"></span>
+            <span>কমলা</span>
+          </button>
+          <button type="button" class="swatch-btn" data-mood="amber" aria-pressed="false" style="--sw-color:#ffb430;">
+            <span class="swatch-circle"></span>
+            <span>সোনালি</span>
+          </button>
+          <button type="button" class="swatch-btn" data-mood="cyan" aria-pressed="false" style="--sw-color:#28d2ff;">
+            <span class="swatch-circle"></span>
+            <span>নীলচে</span>
+          </button>
+          <button type="button" class="swatch-btn" data-mood="rose" aria-pressed="false" style="--sw-color:#ff5ca8;">
+            <span class="swatch-circle"></span>
+            <span>গোলাপি</span>
+          </button>
+          <button type="button" class="swatch-btn" data-mood="green" aria-pressed="false" style="--sw-color:#40e082;">
+            <span class="swatch-circle"></span>
+            <span>সবুজ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sleep Timer contextual panel -->
+      <div id="panelTimer" class="mode-panel" aria-label="স্লিপ টাইমার">
+        <div class="chip-row">
+          <button type="button" class="chip-btn timer-btn is-active" data-sec="0">বন্ধ</button>
+          <button type="button" class="chip-btn timer-btn" data-sec="10">১০ সেঃ</button>
+          <button type="button" class="chip-btn timer-btn" data-sec="60">১ মিঃ</button>
+          <button type="button" class="chip-btn timer-btn" data-sec="300">৫ মিঃ</button>
+          <button type="button" class="chip-btn timer-btn" data-sec="900">১৫ মিঃ</button>
+          <button type="button" class="chip-btn timer-btn" data-sec="1800">৩০ মিঃ</button>
+        </div>
+      </div>
+
+      <!-- Main Dock Card -->
+      <div class="dock-card">
+        <div class="primary-row">
+          <button
+            id="powerBtn"
+            type="button"
+            class="power-btn"
+            aria-label="লাইট বন্ধ করুন"
+            aria-pressed="true"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v10"></path>
+              <path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path>
+            </svg>
+          </button>
+
+          <div class="dimmer-wrap">
+            <div class="dimmer-head">
+              <label for="dimmerSlider" class="dimmer-label">উজ্জ্বলতা</label>
+              <span id="dimmerValue" class="dimmer-value">100%</span>
+            </div>
+            <input
+              id="dimmerSlider"
+              type="range"
+              min="10"
+              max="100"
+              value="100"
+              class="dimmer-slider"
+              aria-label="উজ্জ্বলতা নিয়ন্ত্রণ"
+            />
+          </div>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="মোড নির্বাচন">
+          <button type="button" class="tab-btn is-active" role="tab" data-tab="switch" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="7" width="20" height="10" rx="5"></rect>
+              <circle cx="16" cy="12" r="3"></circle>
+            </svg>
+            <span>সুইচ</span>
+          </button>
+
+          <button type="button" class="tab-btn" role="tab" data-tab="blink" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span>ব্লিঙ্ক</span>
+          </button>
+
+          <button type="button" class="tab-btn" role="tab" data-tab="color" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="13.5" cy="6.5" r="1.5"></circle>
+              <circle cx="17.5" cy="10.5" r="1.5"></circle>
+              <circle cx="8.5" cy="7.5" r="1.5"></circle>
+              <circle cx="6.5" cy="12.5" r="1.5"></circle>
+              <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-3.87 4 4 0 0 0-3.13-5A10 10 0 0 0 12 2z"></path>
+            </svg>
+            <span>রঙ</span>
+          </button>
+
+          <button type="button" class="tab-btn" role="tab" data-tab="timer" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="13" r="8"></circle>
+              <path d="M12 9v4l2.5 2.5"></path>
+              <path d="M9 2h6"></path>
+            </svg>
+            <span>টাইমার</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </main>
+
+  <!-- Full-Screen Warm Torch Overlay -->
+  <section id="torchOverlay" class="torch-overlay" aria-hidden="true" aria-label="স্ক্রিন টর্চ">
+    <p class="torch-note">ফোনের স্ক্রিন দিয়ে মৃদু উষ্ণ আলো</p>
+    <div class="torch-controls">
+      <input
+        id="torchDimmer"
+        type="range"
+        min="30"
+        max="100"
+        value="100"
+        class="dimmer-slider"
+        aria-label="টর্চের আলো নিয়ন্ত্রণ"
+      />
+      <button id="torchClose" type="button" class="torch-close">টর্চ বন্ধ করুন</button>
+    </div>
+  </section>
+
+  <script src="./app.js"></script>
+</body>
+</html>
