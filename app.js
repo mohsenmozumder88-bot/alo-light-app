@@ -65,7 +65,7 @@
   const torchBtn = document.getElementById('torchBtn');
   const wakeBtn = document.getElementById('wakeBtn');
   const lampRig = document.getElementById('lampRig');
-  const lampOnLayer = document.getElementById('lampOnLayer');
+  const childLightFrame = document.getElementById('childLightFrame');
   const pullHint = document.getElementById('pullHint');
   const powerBtn = document.getElementById('powerBtn');
   const dimmerSlider = document.getElementById('dimmerSlider');
@@ -153,11 +153,11 @@
     lampRig.setAttribute('aria-checked', String(state.isOn));
     statusText.textContent = state.isOn ? 'চালু' : 'বন্ধ';
 
-    lampOnLayer.classList.toggle('is-snap', state.autoRunning && state.autoSnap);
-    lampOnLayer.classList.remove('is-flicker');
+    childLightFrame.classList.toggle('is-snap', state.autoRunning && state.autoSnap);
+    childLightFrame.classList.remove('is-flicker');
     if (state.isOn && flicker && !state.autoSnap) {
-      void lampOnLayer.offsetWidth;
-      lampOnLayer.classList.add('is-flicker');
+      void childLightFrame.offsetWidth;
+      childLightFrame.classList.add('is-flicker');
     }
   }
 
@@ -177,6 +177,7 @@
     Object.entries(panels).forEach(([key, el]) => {
       el.classList.toggle('is-open', key === state.activeTab);
     });
+    appShell.classList.toggle('has-panel', state.activeTab !== 'switch');
     pullHint.classList.toggle('is-hidden', state.pullHintSeen || state.activeTab !== 'switch');
   }
 

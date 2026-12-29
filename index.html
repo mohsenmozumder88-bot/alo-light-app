@@ -87,35 +87,44 @@
       <span>হোম স্ক্রিনে ইনস্টল করুন</span>
     </button>
 
-    <!-- Hero Pendant Lamp Stage (Tap or Pull Down to Toggle) -->
-    <section class="lamp-stage" aria-label="পেন্ডেন্ট লাইট">
+    <!-- Hero Stage (Tap or Pull Down to Toggle: OFF shows dark bulb, ON reveals the child) -->
+    <section class="lamp-stage" aria-label="লাইট ও ছবি">
       <div
         id="lampRig"
         class="lamp-pull-rig"
         role="switch"
         tabindex="0"
         aria-checked="true"
-        aria-label="বাল্বে ট্যাপ বা নিচে টান দিয়ে লাইট অন বা অফ করুন"
+        aria-label="ট্যাপ বা নিচে টান দিয়ে লাইট অন বা অফ করুন"
       >
-        <div class="lamp-visual">
+        <!-- OFF state: dark unlit pendant bulb -->
+        <div class="lamp-visual" aria-hidden="true">
           <img
             src="./assets/lamp-off.webp"
             alt="বন্ধ নেওন বাল্ব"
             draggable="false"
             class="lamp-img"
           />
-          <img
-            id="lampOnLayer"
-            src="./assets/lamp-on.webp"
-            alt="চালু নেওন বাল্ব"
-            draggable="false"
-            class="lamp-img lamp-on-layer"
-          />
-          <div class="lamp-tint-layer" aria-hidden="true"></div>
+        </div>
+
+        <!-- ON state: glowing illuminated child portrait -->
+        <div class="child-light-slot">
+          <div id="childLightFrame" class="child-frame">
+            <div class="child-halo" aria-hidden="true"></div>
+            <div class="child-media">
+              <img
+                id="childLightLayer"
+                src="./assets/child-light.webp"
+                alt="আলো জ্বালানো অবস্থায় বাচ্চার ছবি"
+                draggable="false"
+                class="child-img"
+              />
+            </div>
+          </div>
         </div>
       </div>
 
-      <span id="pullHint" class="pull-hint">ট্যাপ করুন অথবা নিচে টেনে অন/অফ করুন</span>
+      <span id="pullHint" class="pull-hint">ট্যাপ করুন বা নিচে টেনে অন/অফ করুন</span>
     </section>
 
     <!-- Bottom Mobile Control Dock -->

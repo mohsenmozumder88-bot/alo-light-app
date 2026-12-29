@@ -218,12 +218,12 @@ body {
   height: 18px;
 }
 
-/* ---------- Hero Pendant Bulb Stage ---------- */
+/* ---------- Hero Stage (OFF Bulb / ON Child Portrait) ---------- */
 .lamp-stage {
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   justify-content: center;
   z-index: 2;
   overflow: hidden;
@@ -232,15 +232,13 @@ body {
 
 .lamp-pull-rig {
   position: relative;
-  height: 86dvh;
-  max-height: 860px;
-  min-height: 460px;
-  aspect-ratio: 1 / 2;
-  margin-top: -56px;
+  width: 100%;
+  max-width: 460px;
+  height: 100%;
   cursor: grab;
   pointer-events: auto;
   touch-action: none;
-  transform-origin: top center;
+  transform-origin: center center;
   transition: transform 420ms cubic-bezier(0.22, 1.45, 0.36, 1);
   will-change: transform;
 }
@@ -256,11 +254,19 @@ body {
   border-radius: 16px;
 }
 
-/* Soft edge fade so the lamp photo blends seamlessly into the full wall */
+/* OFF state: unlit pendant bulb fading out cleanly when light turns ON */
 .lamp-visual {
-  position: relative;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  left: 50%;
+  top: -56px;
+  height: 86dvh;
+  max-height: 860px;
+  min-height: 460px;
+  aspect-ratio: 1 / 2;
+  transform: translateX(-50%) scale(1);
+  opacity: 1;
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
   -webkit-mask-image:
     linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
     linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
@@ -269,6 +275,12 @@ body {
     linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
     linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
   mask-composite: intersect;
+  pointer-events: none;
+}
+
+.app-shell.is-on .lamp-visual {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.93);
 }
 
 .lamp-img {
@@ -280,54 +292,130 @@ body {
   pointer-events: none;
 }
 
-.lamp-on-layer {
-  opacity: 0;
-  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
+/* ON state: illuminated child portrait positioned cleanly between header and dock */
+.child-light-slot {
+  position: absolute;
+  inset: calc(66px + var(--safe-top)) 20px calc(208px + var(--safe-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: inset 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.app-shell.is-on .lamp-on-layer {
+.app-shell.has-panel .child-light-slot {
+  bottom: calc(286px + var(--safe-bottom));
+}
+
+.child-frame {
+  position: relative;
+  height: 100%;
+  max-height: 540px;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(24px) scale(0.88);
+  transition:
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1.15, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.app-shell.is-on .child-frame {
+  opacity: calc(0.18 + var(--lamp-opacity) * 0.82);
+  transform: translateY(0) scale(1);
+}
+
+.child-frame.is-snap {
+  transition: opacity 70ms linear, transform 70ms linear;
+}
+
+.child-frame.is-flicker {
+  animation: childAppear 420ms cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
+}
+
+@keyframes childAppear {
+  0% {
+    opacity: 0.08;
+    transform: translateY(14px) scale(0.92);
+  }
+  55% {
+    opacity: calc(0.18 + var(--lamp-opacity) * 0.86);
+    transform: translateY(-3px) scale(1.015);
+  }
+  100% {
+    opacity: calc(0.18 + var(--lamp-opacity) * 0.82);
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Soft ambient halo behind the photo matching the selected mood light color */
+.child-halo {
+  position: absolute;
+  inset: -26px;
+  border-radius: 46px;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(var(--accent-rgb), 0.56) 0%,
+    rgba(var(--accent-rgb), 0.22) 48%,
+    transparent 76%
+  );
+  filter: blur(22px);
+  opacity: 0;
+  transition: opacity 320ms ease, background 260ms ease;
+  pointer-events: none;
+}
+
+.app-shell.is-on .child-halo {
   opacity: var(--lamp-opacity);
 }
 
-.lamp-on-layer.is-flicker {
-  animation: neonIgnite 280ms ease-out forwards;
+/* Glowing rounded portrait container */
+.child-media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 30px;
+  overflow: hidden;
+  border: 1.5px solid rgba(var(--accent-rgb), 0.62);
+  background: #0c1116;
+  box-shadow:
+    0 0 36px -6px rgba(var(--accent-rgb), 0.62),
+    0 0 84px -10px rgba(var(--accent-rgb), 0.34),
+    0 24px 56px -18px rgba(0, 0, 0, 0.85);
+  transition: border-color 240ms ease, box-shadow 260ms ease;
 }
 
-.lamp-on-layer.is-snap {
-  transition: opacity 55ms linear;
-}
-
-@keyframes neonIgnite {
-  0%   { opacity: calc(var(--lamp-opacity) * 0.12); }
-  22%  { opacity: calc(var(--lamp-opacity) * 0.9); }
-  40%  { opacity: calc(var(--lamp-opacity) * 0.25); }
-  62%  { opacity: var(--lamp-opacity); }
-  78%  { opacity: calc(var(--lamp-opacity) * 0.72); }
-  100% { opacity: var(--lamp-opacity); }
-}
-
-/* Masked mood hue overlay affecting only the glowing bulb tube & immediate halo */
-.lamp-tint-layer {
+.child-media::after {
+  content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-color: var(--lamp-tint);
-  mix-blend-mode: hue;
-  opacity: 0;
-  -webkit-mask-image: radial-gradient(ellipse 38% 23% at 50% 58%, #000 0%, #000 58%, transparent 100%);
-  mask-image: radial-gradient(ellipse 38% 23% at 50% 58%, #000 0%, #000 58%, transparent 100%);
-  transition: opacity 240ms ease, background-color 240ms ease;
+  background: radial-gradient(
+    ellipse 90% 92% at 50% 44%,
+    transparent 56%,
+    rgba(10, 14, 18, 0.28) 100%
+  );
 }
 
-.app-shell.is-on .lamp-tint-layer {
-  opacity: var(--tint-active);
+.child-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 28%;
+  display: block;
+  pointer-events: none;
+  filter: brightness(calc(0.45 + var(--lamp-opacity) * 0.58));
+  transition: filter 160ms ease;
 }
 
-/* Subtle gesture hint positioned cleanly below the bulb above the dock */
+/* Subtle gesture hint positioned cleanly below the stage above the dock */
 .pull-hint {
   position: absolute;
-  bottom: calc(196px + var(--safe-bottom));
+  bottom: calc(182px + var(--safe-bottom));
   left: 50%;
   transform: translateX(-50%);
   font-size: 12px;
@@ -722,10 +810,18 @@ body {
 
 /* Desktop refinement */
 @media (min-width: 720px) {
-  .lamp-pull-rig {
+  .lamp-visual {
     height: 82dvh;
     max-height: 840px;
-    margin-top: -64px;
+    top: -64px;
+  }
+
+  .child-light-slot {
+    inset: 68px 24px 232px;
+  }
+
+  .app-shell.has-panel .child-light-slot {
+    bottom: 300px;
   }
 
   .control-dock {
@@ -733,15 +829,23 @@ body {
   }
 
   .pull-hint {
-    bottom: 206px;
+    bottom: 204px;
   }
 }
 
 @media (max-height: 680px) {
-  .lamp-pull-rig {
+  .lamp-visual {
     height: 78dvh;
     min-height: 400px;
-    margin-top: -54px;
+    top: -54px;
+  }
+
+  .child-light-slot {
+    inset: calc(58px + var(--safe-top)) 16px calc(184px + var(--safe-bottom));
+  }
+
+  .app-shell.has-panel .child-light-slot {
+    bottom: calc(266px + var(--safe-bottom));
   }
 
   .dock-card {
@@ -755,6 +859,6 @@ body {
   }
 
   .pull-hint {
-    bottom: calc(176px + var(--safe-bottom));
+    bottom: calc(160px + var(--safe-bottom));
   }
 }
